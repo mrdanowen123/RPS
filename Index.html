@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rock Paper Scissors</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: rgba(255,255,255,0.08);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.7);
+      --accent: #7dd3fc;
+      --win: #86efac;
+      --lose: #fca5a5;
+      --tie: #fde68a;
+      --shadow: 0 18px 60px rgba(0,0,0,0.35);
+      --radius: 18px;
+      --btn: rgba(255,255,255,0.10);
+      --btnHover: rgba(255,255,255,0.16);
+      --border: rgba(255,255,255,0.15);
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 15%, rgba(125, 211, 252, 0.16), transparent 60%),
+                  radial-gradient(900px 700px at 80% 30%, rgba(167, 139, 250, 0.14), transparent 60%),
+                  radial-gradient(1000px 800px at 50% 80%, rgba(134, 239, 172, 0.10), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .wrap {
+      width: min(920px, 100%);
+      display: grid;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.4vw, 2rem);
+      letter-spacing: 0.2px;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      backdrop-filter: blur(10px);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+    button.choice {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--btn);
+      border-radius: 16px;
+      padding: 14px 12px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 1rem;
+      transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease;
+      min-height: 64px;
+      display: grid;
+      place-items: center;
+      user-select: none;
+    }
+    button.choice:hover { background: var(--btnHover); }
+    button.choice:active { transform: translateY(1px) scale(0.99); }
+    button.choice:focus-visible {
+      outline: 3px solid rgba(125, 211, 252, 0.35);
+      outline-offset: 2px;
+    }
+    .emoji { font-size: 1.8rem; line-height: 1; }
+    .label { margin-top: 6px; color: var(--muted); font-size: 0.9rem; }
+    .status {
+      display: grid;
+      gap: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.15);
+    }
+    .row b { font-weight: 650; }
+    .result {
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.18);
+      display: grid;
+      gap: 8px;
+    }
+    .result .headline {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .result .detail {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .smallbtn {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+      font-size: 0.95rem;
+    }
+    .smallbtn:hover { background: rgba(255,255,255,0.12); }
+    .note {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      padding: 2px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.25);
+      color: var(--text);
+    }
+    .win { color: var(--win); }
+    .lose { color: var(--lose); }
+    .tie { color: var(--tie); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Rock • Paper • Scissors</h1>
+        <p class="sub">Pick a move. First to 5 wins (or just vibe forever).</p>
+      </div>
+      <span class="pill" id="hint">Keyboard: <span class="kbd">R</span> <span class="kbd">P</span> <span class="kbd">S</span></span>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="row">
+          <div><b>Your move</b></div>
+          <div id="youMove" class="pill">—</div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <div><b>Computer</b></div>
+          <div id="cpuMove" class="pill">—</div>
+        </div>
+
+        <div class="choices" aria-label="Choose rock paper or scissors">
+          <button class="choice" data-move="rock" aria-label="Rock">
+            <div class="emoji">🪨</div><div class="label">Rock</div>
+          </button>
+          <button class="choice" data-move="paper" aria-label="Paper">
+            <div class="emoji">📄</div><div class="label">Paper</div>
+          </button>
+          <button class="choice" data-move="scissors" aria-label="Scissors">
+            <div class="emoji">✂️</div><div class="label">Scissors</div>
+          </button>
+        </div>
+
+        <div class="actions">
+          <button class="smallbtn" id="resetBtn">Reset score</button>
+          <button class="smallbtn" id="bestOfBtn" title="Toggle first-to-5 mode">First to 5: <span id="bestOfState">ON</span></button>
+        </div>
+
+        <p class="note" style="margin-top:10px;">
+          Tip: your score is saved in this browser (localStorage). Reset clears it.
+        </p>
+      </section>
+
+      <aside class="card status">
+        <div class="row">
+          <div><b>You</b></div>
+          <div class="pill" id="youScore">0</div>
+        </div>
+        <div class="row">
+          <div><b>Computer</b></div>
+          <div class="pill" id="cpuScore">0</div>
+        </div>
+        <div class="row">
+          <div><b>Ties</b></div>
+          <div class="pill" id="tieScore">0</div>
+        </div>
+
+        <div class="result" role="status" aria-live="polite">
+          <div class="headline" id="headline">Make your move.</div>
+          <div class="detail" id="detail">Rock beats Scissors, Scissors beats Paper, Paper beats Rock.</div>
+        </div>
+
+        <p class="note">
+          Nerd fact: this is a tiny 3-item cyclic game. No “best” pure strategy — randomness is king.
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const MOVES = ["rock", "paper", "scissors"];
+    const EMOJI = { rock: "🪨", paper: "📄", scissors: "✂️" };
+
+    const els = {
+      youMove: document.getElementById("youMove"),
+      cpuMove: document.getElementById("cpuMove"),
+      youScore: document.getElementById("youScore"),
+      cpuScore: document.getElementById("cpuScore"),
+      tieScore: document.getElementById("tieScore"),
+      headline: document.getElementById("headline"),
+      detail: document.getElementById("detail"),
+      resetBtn: document.getElementById("resetBtn"),
+      bestOfBtn: document.getElementById("bestOfBtn"),
+      bestOfState: document.getElementById("bestOfState"),
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("rps_state_v1");
+        if (!raw) return { you: 0, cpu: 0, tie: 0, bestOf: true, locked: false };
+        const parsed = JSON.parse(raw);
+        return {
+          you: Number(parsed.you) || 0,
+          cpu: Number(parsed.cpu) || 0,
+          tie: Number(parsed.tie) || 0,
+          bestOf: parsed.bestOf !== false,
+          locked: false
+        };
+      } catch {
+        return { you: 0, cpu: 0, tie: 0, bestOf: true, locked: false };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem("rps_state_v1", JSON.stringify({
+        you: state.you, cpu: state.cpu, tie: state.tie, bestOf: state.bestOf
+      }));
+    }
+
+    function renderScores() {
+      els.youScore.textContent = state.you;
+      els.cpuScore.textContent = state.cpu;
+      els.tieScore.textContent = state.tie;
+      els.bestOfState.textContent = state.bestOf ? "ON" : "OFF";
+    }
+
+    function cpuPick() {
+      return MOVES[Math.floor(Math.random() * MOVES.length)];
+    }
+
+    function outcome(you, cpu) {
+      if (you === cpu) return "tie";
+      if (
+        (you === "rock" && cpu === "scissors") ||
+        (you === "paper" && cpu === "rock") ||
+        (you === "scissors" && cpu === "paper")
+      ) return "win";
+      return "lose";
+    }
+
+    function setResult(kind, you, cpu) {
+      const youText = `${EMOJI[you]} ${cap(you)}`;
+      const cpuText = `${EMOJI[cpu]} ${cap(cpu)}`;
+
+      els.youMove.textContent = youText;
+      els.cpuMove.textContent = cpuText;
+
+      if (kind === "win") {
+        els.headline.innerHTML = `<span class="win">You win!</span>`;
+        els.detail.textContent = `${cap(you)} beats ${cap(cpu)}.`;
+      } else if (kind === "lose") {
+        els.headline.innerHTML = `<span class="lose">You lose.</span>`;
+        els.detail.textContent = `${cap(cpu)} beats ${cap(you)}.`;
+      } else {
+        els.headline.innerHTML = `<span class="tie">Tie.</span>`;
+        els.detail.textContent = `Same move. Cosmic symmetry.`;
+      }
+    }
+
+    function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+    function checkBestOf() {
+      if (!state.bestOf) return;
+      const target = 5;
+      if (state.you >= target || state.cpu >= target) {
+        state.locked = true;
+        const who = state.you >= target ? "You" : "Computer";
+        els.headline.innerHTML = `<span class="${who === "You" ? "win" : "lose"}">${who} reached ${target}.</span>`;
+        els.detail.textContent = "Reset score to play again.";
+      }
+    }
+
+    function play(you) {
+      if (state.locked) return;
+
+      const cpu = cpuPick();
+      const kind = outcome(you, cpu);
+
+      if (kind === "win") state.you++;
+      else if (kind === "lose") state.cpu++;
+      else state.tie++;
+
+      setResult(kind, you, cpu);
+      checkBestOf();
+      renderScores();
+      saveState();
+    }
+
+    // Events
+    document.querySelectorAll("button.choice").forEach(btn => {
+      btn.addEventListener("click", () => play(btn.dataset.move));
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      state.you = 0; state.cpu = 0; state.tie = 0; state.locked = false;
+      els.youMove.textContent = "—";
+      els.cpuMove.textContent = "—";
+      els.headline.textContent = "Make your move.";
+      els.detail.textContent = "Rock beats Scissors, Scissors beats Paper, Paper beats Rock.";
+      renderScores();
+      saveState();
+    });
+
+    els.bestOfBtn.addEventListener("click", () => {
+      state.bestOf = !state.bestOf;
+      state.locked = false;
+      renderScores();
+      saveState();
+      els.detail.textContent = state.bestOf
+        ? "First to 5 wins is ON."
+        : "First to 5 wins is OFF (endless mode).";
+    });
+
+    // Keyboard: R P S
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "r") play("rock");
+      if (k === "p") play("paper");
+      if (k === "s") play("scissors");
+    });
+
+    // Initial render
+    renderScores();
+    if (state.bestOf) checkBestOf();
+  </script>
+</body>
+</html>
